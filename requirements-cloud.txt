@@ -1,0 +1,5 @@
+pillow>=10.1
+pypdf>=4
+imageio-ffmpeg>=0.5
+
+gradio_client

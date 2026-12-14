@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071229">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Clark">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <title>Clark</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%232f8bff'/></svg>">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="login" hidden>
+    <form id="login-form" class="login-card">
+      <h1>CLARK</h1>
+      <p>Enter your access code to open your assistant.</p>
+      <input name="code" type="password" placeholder="Access code" autocomplete="current-password" required>
+      <button class="primary">Open Clark</button>
+      <p id="login-error" role="alert"></p>
+    </form>
+  </div>
+  <header>
+    <div class="brand"><span class="dot"></span><h1>CLARK</h1><small>your personal AI</small></div>
+    <div class="chips">
+      <span class="chip" id="chip-brain">Brain …</span>
+      <span class="chip" id="chip-voice">Voice …</span>
+      <span class="chip" id="chip-next">Market update …</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="assistant card">
+      <canvas id="ball" class="ball" aria-label="Clark"></canvas>
+      <p id="state" class="state" aria-live="polite" data-state="idle">Tap Talk to speak, or type below</p>
+      <div class="row center">
+        <button id="talk" class="primary">Talk to Clark</button>
+        <button id="wake" aria-pressed="false">“Hey Clark”: off</button>
+        <button id="sound" class="primary" hidden>Enable sound</button>
+      </div>
+      <div class="quick" id="quick"></div>
+      <div id="log" class="log"></div>
+      <form id="chat" class="row">
+        <input id="message" placeholder="Ask anything, or say “open YouTube”" autocomplete="off" maxlength="8000">
+        <button class="primary">Send</button>
+      </form>
+    </section>
+
+    <section class="panels">
+      <nav class="tabs" id="tabs">
+        <button data-tab="today" class="on">Today</button>
+        <button data-tab="markets">Markets</button>
+        <button data-tab="diet">Diet &amp; calories</button>
+        <button data-tab="studio">Video studio</button>
+        <button data-tab="access">Files, keys &amp; memory</button>
+      </nav>
+
+      <div class="tab on" id="tab-today">
+        <div class="card">
+          <div class="head"><h2>Routine tracker</h2><span id="progress" class="muted"></span></div>
+          <ul id="routines" class="list"></ul>
+          <form id="routine-form" class="row">
+            <input name="name" placeholder="New routine, e.g. Morning walk" required>
+            <input name="time" type="time" aria-label="Time">
+            <select name="days" aria-label="Days"><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekends">Weekends</option></select>
+            <button class="primary">Add</button>
+          </form>
+          <div id="week" class="week"></div>
+        </div>
+        <div class="card">
+          <h2>Reminders</h2>
+          <ul id="reminders" class="list"></ul>
+          <form id="reminder-form" class="row">
+            <input name="text" placeholder="Remind me to…" required>
+            <input name="at" type="datetime-local" aria-label="When" required>
+            <select name="repeat" aria-label="Repeat"><option value="none">Once</option><option value="daily">Daily</option><option value="weekdays">Weekdays</option><option value="weekly">Weekly</option></select>
+            <button class="primary">Remind me</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="tab" id="tab-markets">
+        <div class="card">
+          <div class="head"><h2>Market briefing</h2><button id="update-now">Update now</button></div>
+          <p id="digest" class="muted">No briefing yet.</p>
+          <p id="digest-time" class="muted small"></p>
+        </div>
+        <div class="card">
+          <div class="head"><h2>Markets today</h2><button id="refresh">Refresh</button></div>
+          <div id="indices" class="tiles"></div>
+        </div>
+        <div class="card">
+          <h2>Watchlist</h2>
+          <div id="watchlist" class="tiles"></div>
+          <form id="watch-form" class="row"><input name="stock" placeholder="Add a company, e.g. Tata Motors or TCS.NS" required><button class="primary">Add</button></form>
+        </div>
+        <div class="card">
+          <h2>Analyse a stock</h2>
+          <form id="analyse-form" class="row"><input name="q" placeholder="Reliance, HDFC Bank, NIFTY…" required><button class="primary">Analyse</button></form>
+          <div id="analysis"></div>
+        </div>
+        <p class="muted small">Prices come from a free, unofficial Yahoo Finance feed and may be delayed. Information only, not financial advice.</p>
+      </div>
+
+      <div class="tab" id="tab-diet">
+        <div class="card">
+          <div class="head"><h2>Today's food</h2><span id="diet-summary" class="muted"></span></div>
+          <progress id="diet-bar" max="100" value="0" hidden></progress>
+          <ul id="meals" class="list"></ul>
+          <form id="meal-form" class="row">
+            <input name="name" placeholder="Add a meal, e.g. Idli with sambar" required>
+            <input name="calories" type="number" min="1" max="5000" placeholder="kcal" aria-label="Calories" required style="width:90px">
+            <button class="primary">Add</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Calorie detector</h2>
+          <form id="food-form" class="row">
+            <input name="text" placeholder="What did you eat? e.g. 2 chapati, paneer curry and curd" required>
+            <button class="primary">Count calories</button>
+          </form>
+          <div class="row">
+            <label class="filebutton"><input id="food-photo" type="file" accept="image/*" hidden>📷 Photo of my food</label>
+            <span class="muted small">Take or choose a picture of your plate.</span>
+          </div>
+          <div id="food-result"></div>
+        </div>
+        <div class="card">
+          <h2>My details and daily target</h2>
+          <form id="profile-form" class="stack">
+            <div class="row">
+              <input name="age" type="number" min="18" max="100" placeholder="Age" aria-label="Age" required style="width:80px">
+              <select name="sex" aria-label="Sex"><option value="male">Male</option><option value="female">Female</option></select>
+              <input name="height_cm" type="number" min="120" max="230" placeholder="Height cm" aria-label="Height in cm" required style="width:110px">
+              <input name="weight_kg" type="number" min="30" max="300" step="0.1" placeholder="Weight kg" aria-label="Weight in kg" required style="width:110px">
+            </div>
+            <div class="row">
+              <select name="activity" aria-label="Activity"><option value="sedentary">Mostly sitting</option><option value="light" selected>Light exercise</option><option value="moderate">Moderate exercise</option><option value="active">Hard exercise</option><option value="very_active">Very active job or athlete</option></select>
+              <select name="goal" aria-label="Goal"><option value="lose">Lose weight</option><option value="maintain" selected>Stay the same</option><option value="gain">Gain weight</option></select>
+              <select name="diet" aria-label="Diet"><option value="vegetarian">Vegetarian</option><option value="non-vegetarian">Non-vegetarian</option><option value="eggetarian">Eggetarian</option><option value="vegan">Vegan</option></select>
+            </div>
+            <div class="row">
+              <input name="cuisine" placeholder="Cuisine (default Indian)">
+              <input name="avoid" placeholder="Allergies or foods to avoid">
+            </div>
+            <input name="health_notes" placeholder="Health notes, e.g. diabetes (optional)">
+            <div class="row"><button class="primary">Save and show my target</button></div>
+          </form>
+          <div id="targets" class="facts"></div>
+          <p id="target-notes" class="muted small"></p>
+        </div>
+        <div class="card">
+          <h2>Plan my day</h2>
+          <form id="plan-form" class="row">
+            <input name="notes" placeholder="Wishes, e.g. no onion, gym at 6 pm, high protein (optional)">
+            <button class="primary">Plan my whole day</button>
+          </form>
+          <p class="muted small">Clark thinks it through, which takes a little while. If you already logged meals, he plans the rest of today.</p>
+          <div id="plan-view"></div>
+        </div>
+        <p class="muted small" id="diet-disclaimer"></p>
+      </div>
+
+      <div class="tab" id="tab-studio">
+        <div class="card">
+          <h2>Make a video</h2>
+          <form id="video-form" class="stack">
+            <input name="topic" placeholder="Topic, e.g. 3 habits that improve focus">
+            <input name="look" placeholder="Place or background, e.g. a busy market, an office, a beach at sunset">
+            <textarea name="text" rows="3" placeholder="Optional: paste your own words (no API key needed)"></textarea>
+            <div class="row">
+              <select name="orientation" aria-label="Shape"><option value="vertical">Vertical (Reels, Shorts)</option><option value="landscape">Landscape (YouTube)</option><option value="square">Square</option></select>
+              <select name="character" aria-label="Style"><option value="story">Two moving characters + background</option><option value="scenes">AI pictures (needs Gemini image access)</option><option value="man">Presenter: man</option><option value="woman">Presenter: woman</option><option value="ball">Presenter: Clark ball</option></select>
+              <select name="seconds" aria-label="Length"><option value="30">30 seconds</option><option value="45" selected>45 seconds</option><option value="60">60 seconds</option><option value="120">2 minutes</option></select>
+              <button class="primary" value="video">Create video</button>
+              <button value="script">Script only</button>
+            </div>
+          </form>
+        </div>
+        <div class="card"><h2>Videos</h2><div id="videos" class="videos"></div></div>
+        <div class="card"><h2>Scripts</h2><ul id="scripts" class="list"></ul><pre id="script-view" hidden></pre></div>
+      </div>
+
+      <div class="tab" id="tab-access">
+        <div class="card not-cloud" id="card-folders"><h2>Folders Clark can read</h2><ul id="folders" class="list"></ul>
+          <p class="muted small">Change this with CLARK_FOLDERS in the .env file. Text from a file you ask about is sent to Gemini to answer you. Clark never deletes files or opens password and key files.</p></div>
+        <div class="card"><h2>Keys</h2>
+          <p class="muted small">Paste a key and press Save. Keys stay on this computer and are never shown again. Leave a box empty to keep what is saved.</p>
+          <form id="keys-form" class="stack">
+            <input name="GEMINI_API_KEY" type="password" placeholder="Gemini key (free: aistudio.google.com/apikey)" autocomplete="off">
+            <input class="only-desktop" name="LIVEKIT_URL" placeholder="LiveKit URL, e.g. wss://yourproject.livekit.cloud" autocomplete="off">
+            <input class="only-desktop" name="LIVEKIT_API_KEY" type="password" placeholder="LiveKit API key" autocomplete="off">
+            <input class="only-desktop" name="LIVEKIT_API_SECRET" type="password" placeholder="LiveKit API secret" autocomplete="off">
+            <input class="only-desktop" name="CLARK_VOICE_ID" placeholder="Optional: LiveKit voice ID" autocomplete="off">
+            <input name="EMAIL_ADDRESS" placeholder="Your email address (so Clark can send mail for you)" autocomplete="off">
+            <input name="EMAIL_APP_PASSWORD" type="password" placeholder="Email app password (Gmail: myaccount.google.com/apppasswords)" autocomplete="off">
+            <div class="row"><button class="primary">Save keys</button></div>
+          </form>
+        </div>
+        <div class="card only-android"><h2>This phone</h2>
+          <p class="muted small">Clark opens apps, calls, texts, reads contacts and more on this phone. Android asks you to allow each one the first time.</p>
+          <div class="row"><button id="phone-access">Allow files and screen access</button>
+            <button id="change-server">Change Clark's server address</button></div>
+        </div>
+        <div class="card"><h2>Contacts</h2>
+          <p class="muted small">Clark only messages or emails people saved here. Say “save Ravi, 98765 43210” or add them below.</p>
+          <ul id="contacts" class="list"></ul>
+          <form id="contact-form" class="row">
+            <input name="name" placeholder="Name" required>
+            <input name="phone" placeholder="Phone (with country code if not local)" inputmode="tel">
+            <input name="email" type="email" placeholder="Email">
+            <button class="primary">Save contact</button>
+          </form>
+        </div>
+        <div class="card"><h2>Sent by Clark</h2><ul id="outbox" class="list"></ul></div>
+        <div class="card"><h2>What Clark remembers</h2><ul id="memories" class="list"></ul></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toasts" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.18.3/dist/livekit-client.umd.min.js"></script>
+  <script src="/ball.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
